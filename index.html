@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IftarBoard — Your family's Ramadan, on one board</title>
+<meta name="description" content="Suhoor and iftar countdowns, zakat calculator, 30-day sadaqah plan, Quran tracker and a family task board. Free, no sign-in, works offline.">
+<meta property="og:title" content="IftarBoard — Your family's Ramadan, on one board">
+<meta property="og:description" content="Countdowns, zakat, sadaqah plan, Quran tracker and family iftar board. No sign-in.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<style>
+:root{--bg:#0b1026;--bg2:#121a3d;--card:#18224d;--card2:#1e2a5c;--ink:#f4f1e6;--mut:#a9b2d8;--gold:#e9b949;--gold2:#f6d47c;--teal:#2dd4bf;--rose:#fb7185;--line:#2b3870;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1100px 600px at 80% -10%,#24306e 0%,var(--bg) 55%);color:var(--ink);min-height:100vh}
+a{color:var(--gold2)}
+header{max-width:1080px;margin:0 auto;padding:28px 20px 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.logo{font-size:30px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--gold)}
+.tag{color:var(--mut);font-size:14px;margin-top:2px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--gold2)}
+main{max-width:1080px;margin:0 auto;padding:16px 20px 60px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+nav.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:15px;cursor:pointer;font-weight:600}
+nav.tabs button.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+section.tab{display:none}section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h2{font-size:18px;margin-bottom:6px}.card h3{font-size:15px;margin:14px 0 8px;color:var(--gold2)}
+.sub{color:var(--mut);font-size:13.5px;line-height:1.5}
+.big{font-size:52px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.gold{color:var(--gold)}.teal{color:var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:13px;color:var(--mut);display:block;margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0d1433;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+button.act{background:var(--gold);color:#1a1405;border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer;margin-top:14px}
+button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;margin-top:14px}
+button.act:active,button.ghost:active{transform:scale(.98)}
+.bar{height:12px;background:#0d1433;border-radius:999px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:999px;transition:width .5s}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+.check.done span{text-decoration:line-through;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.juz{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+.juz button{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#0d1433;color:var(--mut);font-weight:700;cursor:pointer;font-size:14px}
+.juz button.done{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.task{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.task .who{background:#0d1433;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--gold2);white-space:nowrap}
+.task button.del{margin-left:auto;background:none;border:0;color:var(--rose);cursor:pointer;font-size:16px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.kpi div{background:#0d1433;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.kpi b{font-size:22px;display:block}.kpi small{color:var(--mut)}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:13px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--gold);color:#1a1405;font-weight:700;padding:12px 22px;border-radius:999px;transition:transform .35s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){.big{font-size:40px}.kpi{grid-template-columns:1fr 1fr}.juz{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">🌙 Iftar<span>Board</span></div>
+    <div class="tag">Your family's Ramadan, on one board. No sign-in — everything stays on your phone.</div>
+  </div>
+  <div class="pill" id="ramadanPill">Ramadan 1448 AH</div>
+</header>
+<main>
+<nav class="tabs" id="tabs">
+  <button data-t="today" class="on">Today</button>
+  <button data-t="zakat">Zakat &amp; Sadaqah</button>
+  <button data-t="quran">Quran plan</button>
+  <button data-t="family">Family board</button>
+  <button data-t="meals">Meals</button>
+</nav>
+
+<!-- TODAY -->
+<section class="tab on" id="tab-today">
+  <div class="grid">
+    <div class="card">
+      <h2 id="cdTitle">Countdown to iftar</h2>
+      <div class="big gold" id="cdBig">--:--:--</div>
+      <p class="sub" id="cdSub">Pick your city below. Times are calculated on your device from the sun's position — no account, no tracking.</p>
+      <div class="bar"><i id="fastBar" style="width:0%"></i></div>
+      <div class="kpi">
+        <div><b id="tFajr">--:--</b><small>Fajr · suhoor ends</small></div>
+        <div><b id="tMaghrib">--:--</b><small>Maghrib · iftar</small></div>
+        <div><b id="tFast">--</b><small>fast length</small></div>
+      </div>
+      <label for="city">Your city</label>
+      <select id="city"></select>
+      <div class="row">
+        <button class="ghost" id="geoBtn" type="button">📍 Use my location</button>
+        <button class="ghost" id="notifyBtn" type="button">🔔 Remind me at iftar</button>
+      </div>
+      <p class="sub" style="margin-top:10px">Solar estimate for planning — always confirm with your local masjid timetable.</p>
+    </div>
+    <div class="card">
+      <h2>Today's Ramadan checklist</h2>
+      <p class="sub">Small deeds, every day. Your streak is saved on this device.</p>
+      <div id="checks"></div>
+      <div class="kpi">
+        <div><b id="streak">0</b><small>day streak</small></div>
+        <div><b id="doneToday">0/6</b><small>done today</small></div>
+        <div><b id="ramadanDay">—</b><small>Ramadan day</small></div>
+      </div>
+      <label for="ramadanStart">Ramadan starts (expected 8 Feb 2027 — adjust to your moon sighting)</label>
+      <input type="date" id="ramadanStart">
+    </div>
+  </div>
+</section>
+
+<!-- ZAKAT -->
+<section class="tab" id="tab-zakat">
+  <div class="grid">
+    <div class="card">
+      <h2>Zakat calculator</h2>
+      <p class="sub">2.5% of qualifying wealth held for a lunar year, once it reaches the nisab (85 g of gold).</p>
+      <label>Currency</label>
+      <select id="zCur"><option value="Rp">IDR (Rp)</option><option value="$">USD ($)</option><option value="RM">MYR (RM)</option><option value="£">GBP (£)</option></select>
+      <label>Cash &amp; bank savings</label><input type="number" id="zCash" min="0" value="50000000">
+      <label>Gold owned (grams)</label><input type="number" id="zGoldG" min="0" value="20">
+      <label>Gold price per gram</label><input type="number" id="zGoldP" min="0" value="2400000">
+      <label>Business goods &amp; receivables</label><input type="number" id="zBiz" min="0" value="0">
+      <label>Debts due now (deducted)</label><input type="number" id="zDebt" min="0" value="0">
+      <div class="kpi">
+        <div><b id="zWealth">—</b><small>zakatable wealth</small></div>
+        <div><b id="zNisab">—</b><small>nisab (85 g gold)</small></div>
+        <div><b class="gold" id="zDue">—</b><small>zakat due · 2.5%</small></div>
+      </div>
+      <p class="sub" id="zVerdict" style="margin-top:12px"></p>
+      <h3>Zakat al-fitr estimator</h3>
+      <label>People in your household</label><input type="number" id="fPeople" min="1" value="4">
+      <label>Staple food price per person (2.5 kg rice equivalent)</label><input type="number" id="fPrice" min="0" value="40000">
+      <p class="sub" style="margin-top:10px">Fitr for your household: <b class="gold" id="fDue">—</b></p>
+    </div>
+    <div class="card">
+      <h2>30-day sadaqah plan</h2>
+      <p class="sub">“The most beloved deeds are the most consistent, even if small.” Split one budget across all 30 nights — heavier on the last ten.</p>
+      <label>Total sadaqah budget for Ramadan</label><input type="number" id="sBudget" min="0" value="3000000">
+      <label>Shape</label>
+      <select id="sShape"><option value="last10">Double in the last 10 nights</option><option value="even">Even every night</option><option value="odd">Triple on odd nights of the last 10 (Laylatul Qadr)</option></select>
+      <button class="act" id="sGen" type="button">Build my 30-night plan</button>
+      <div id="sOut"></div>
+      <h3>Giving log</h3>
+      <div class="row">
+        <input type="number" id="gAmt" placeholder="Amount given" style="flex:2">
+        <input type="text" id="gNote" placeholder="To whom / what" style="flex:3">
+      </div>
+      <button class="ghost" id="gAdd" type="button">Log a gift</button>
+      <div id="gOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- QURAN -->
+<section class="tab" id="tab-quran">
+  <div class="grid">
+    <div class="card">
+      <h2>Finish the Quran this Ramadan</h2>
+      <p class="sub">604 pages, 30 ajza. Tell us your pace — we do the maths, you do the reading.</p>
+      <label>Pages already read</label><input type="number" id="qRead" min="0" max="604" value="0">
+      <label>Days left in Ramadan</label><input type="number" id="qDays" min="1" max="30" value="30">
+      <div class="kpi">
+        <div><b id="qPerDay">—</b><small>pages / day</small></div>
+        <div><b id="qPerPrayer">—</b><small>pages after each prayer</small></div>
+        <div><b id="qPct">0%</b><small>complete</small></div>
+      </div>
+      <div class="bar"><i id="qBar" style="width:0%"></i></div>
+      <p class="sub" id="qTip"></p>
+    </div>
+    <div class="card">
+      <h2>Juz tracker</h2>
+      <p class="sub">Tap a juz when you finish it. Saved on this device.</p>
+      <div class="juz" id="juzGrid"></div>
+      <p class="sub" style="margin-top:12px" id="juzCount"></p>
+      <button class="ghost" id="juzReset" type="button">Reset tracker</button>
+    </div>
+  </div>
+</section>
+
+<!-- FAMILY -->
+<section class="tab" id="tab-family">
+  <div class="grid">
+    <div class="card">
+      <h2>Iftar task board</h2>
+      <p class="sub">Who cooks, who shops, who sets the table — settled before Maghrib, not during it.</p>
+      <label>Task</label><input type="text" id="taskName" placeholder="e.g. Cook rice, buy dates, lead Taraweeh ride">
+      <label>Who</label><input type="text" id="taskWho" placeholder="e.g. Ibu, Ayah, Kevin's big sister">
+      <button class="act" id="taskAdd" type="button">Add to board</button>
+      <div id="taskOut" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Share tonight's board</h2>
+      <p class="sub">One tap copies a ready-to-send message for the family WhatsApp group — iftar time included.</p>
+      <textarea id="shareText" rows="9" readonly></textarea>
+      <div class="row">
+        <button class="act" id="shareCopy" type="button">Copy message</button>
+        <button class="ghost" id="shareWa" type="button">Open in WhatsApp</button>
+      </div>
+      <h3>Invite someone to iftar</h3>
+      <p class="sub">Ramadan is better shared. Generate a warm invite for a neighbour, a student far from home, or someone breaking fast alone.</p>
+      <label>Their name</label><input type="text" id="invName" placeholder="e.g. Pak Haji Rahman">
+      <button class="ghost" id="invGen" type="button">Write the invite</button>
+      <textarea id="invText" rows="5" readonly style="margin-top:12px"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- MEALS -->
+<section class="tab" id="tab-meals">
+  <div class="grid">
+    <div class="card">
+      <h2>Suhoor &amp; iftar planner</h2>
+      <p class="sub">Pick a style and household size — get a 7-day rotation and a shopping list.</p>
+      <label>Household size</label><input type="number" id="mPeople" min="1" max="20" value="4">
+      <label>Style</label>
+      <select id="mStyle"><option value="indo">Indonesian home cooking</option><option value="light">Light &amp; healthy</option><option value="budget">Budget-friendly</option></select>
+      <button class="act" id="mGen" type="button">Plan my week</button>
+      <div id="mOut"></div>
+    </div>
+    <div class="card">
+      <h2>Shopping list</h2>
+      <p class="sub">Built from your plan, scaled to your household. Tick items off at the market.</p>
+      <div id="shopOut"><p class="sub">Generate a plan first — your list appears here.</p></div>
+      <button class="ghost" id="shopCopy" type="button">Copy shopping list</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  IftarBoard was built during BuildGood, the Ramadan Global Buildathon (LaunchGood × Replit), 7–13 December 2026 — Productivity track.
+  Prayer times are solar estimates calculated in your browser; zakat figures are an aid, not a fatwa — confirm with a scholar you trust.
+  No accounts, no tracking: your data never leaves this device.
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("iftar-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("iftar-"+k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+const fmt=(n,c)=>c+" "+Math.round(n).toLocaleString("en-US");
+
+/* tabs */
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.t));});
+
+/* ---- solar times (NOAA approximation) ---- */
+const CITIES=[["Demak, Indonesia",-6.89,110.64,7],["Jakarta, Indonesia",-6.21,106.85,7],["Surabaya, Indonesia",-7.25,112.75,7],["Kuala Lumpur, Malaysia",3.14,101.69,8],["Singapore",1.35,103.82,8],["Dhaka, Bangladesh",23.81,90.41,6],["Karachi, Pakistan",24.86,67.0,5],["Dubai, UAE",25.2,55.27,4],["Makkah, Saudi Arabia",21.42,39.82,3],["Istanbul, Türkiye",41.01,28.98,3],["Cairo, Egypt",30.04,31.24,2],["London, UK",51.51,-0.13,0],["Detroit, USA",42.33,-83.05,-5],["Toronto, Canada",43.65,-79.38,-5]];
+const citySel=$("city");
+CITIES.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c[0];citySel.appendChild(o)});
+let place=store.get("place",{name:CITIES[0][0],lat:CITIES[0][1],lon:CITIES[0][2],tz:CITIES[0][3]});
+const savedIdx=CITIES.findIndex(c=>c[0]===place.name); if(savedIdx>=0)citySel.value=savedIdx;
+citySel.addEventListener("change",()=>{const c=CITIES[+citySel.value];place={name:c[0],lat:c[1],lon:c[2],tz:c[3]};store.set("place",place);tick();shareBoard()});
+$("geoBtn").addEventListener("click",()=>{if(!navigator.geolocation)return toast("Location not available on this device");
+ navigator.geolocation.getCurrentPosition(p=>{place={name:"My location",lat:p.coords.latitude,lon:p.coords.longitude,tz:-new Date().getTimezoneOffset()/60};store.set("place",place);tick();shareBoard();toast("Using your location 📍")},()=>toast("Location permission denied"))});
+
+function sunTime(date,lat,lon,tz,zenith,isSunrise){
+ const rad=Math.PI/180, start=new Date(date.getFullYear(),0,0);
+ const doy=Math.floor((date-start)/864e5);
+ const lngHour=lon/15, t=doy+((isSunrise?6:18)-lngHour)/24;
+ const M=(0.9856*t)-3.289;
+ let L=M+1.916*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+282.634; L=((L%360)+360)%360;
+ let RA=Math.atan(0.91764*Math.tan(L*rad))/rad; RA=((RA%360)+360)%360; RA+=(Math.floor(L/90)*90-Math.floor(RA/90)*90); RA/=15;
+ const sinDec=0.39782*Math.sin(L*rad), cosDec=Math.cos(Math.asin(sinDec));
+ const cosH=(Math.cos(zenith*rad)-sinDec*Math.sin(lat*rad))/(cosDec*Math.cos(lat*rad));
+ if(cosH>1||cosH<-1)return null;
+ let H=isSunrise?360-Math.acos(cosH)/rad:Math.acos(cosH)/rad; H/=15;
+ const T=H+RA-0.06571*t-6.622; let UT=((T-lngHour)%24+24)%24; let local=((UT+tz)%24+24)%24;
+ const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()); d.setMinutes(Math.round(local*60)); return d;
+}
+const hm=d=>d?d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:false}):"--:--";
+let notified=false;
+function tick(){
+ const now=new Date();
+ const fajr=sunTime(now,place.lat,place.lon,place.tz,108,true);       // 18° below horizon
+ const maghrib=sunTime(now,place.lat,place.lon,place.tz,90.833,false); // sunset
+ $("tFajr").textContent=hm(fajr); $("tMaghrib").textContent=hm(maghrib);
+ if(fajr&&maghrib){const mins=Math.round((maghrib-fajr)/6e4);$("tFast").textContent=Math.floor(mins/60)+"h "+String(mins%60).padStart(2,"0")+"m";
+  $("fastBar").style.width=Math.min(100,Math.max(0,(now-fajr)/(maghrib-fajr)*100))+"%";}
+ let target,title;
+ if(maghrib&&now<maghrib){target=maghrib;title="Countdown to iftar 🌙"}
+ else{const tmr=new Date(now);tmr.setDate(tmr.getDate()+1);target=sunTime(tmr,place.lat,place.lon,place.tz,108,true);title="Countdown to suhoor ends (Fajr)"}
+ $("cdTitle").textContent=title;
+ if(target){let s=Math.max(0,Math.floor((target-now)/1000));
+  $("cdBig").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
+  $("cdSub").textContent=place.name+" · "+title.replace("Countdown to ","")+" at "+hm(target)+". Calculated on your device from the sun's position.";
+  if(s===0&&!notified&&Notification&&Notification.permission==="granted"){new Notification("IftarBoard",{body:title+" — time! 🌙"});notified=true}
+  if(s>60)notified=false;}
+}
+setInterval(tick,1000);tick();
+$("notifyBtn").addEventListener("click",()=>{if(!("Notification"in window))return toast("Notifications not supported here");
+ Notification.requestPermission().then(p=>toast(p==="granted"?"Reminder on 🔔":"Reminder not allowed"))});
+
+/* ---- checklist + streak ---- */
+const DEEDS=["Ate suhoor","Fajr in congregation / on time","Read Quran (even 1 page)","Gave sadaqah, however small","Prayed Taraweeh","Made dua for someone else"];
+const todayKey=()=>new Date().toISOString().slice(0,10);
+let checks=store.get("checks",{});
+function renderChecks(){
+ const day=checks[todayKey()]||[];
+ $("checks").innerHTML=DEEDS.map((d,i)=>`<label class="check ${day.includes(i)?"done":""}"><input type="checkbox" data-i="${i}" ${day.includes(i)?"checked":""}><span>${d}</span></label>`).join("");
+ $("doneToday").textContent=day.length+"/6";
+ let streak=0;const d=new Date();
+ if(!(checks[todayKey()]||[]).length)d.setDate(d.getDate()-1);
+ while((checks[d.toISOString().slice(0,10)]||[]).length>=4){streak++;d.setDate(d.getDate()-1)}
+ $("streak").textContent=streak;
+}
+$("checks").addEventListener("change",e=>{const i=+e.target.dataset.i;const k=todayKey();checks[k]=checks[k]||[];
+ checks[k]=e.target.checked?[...new Set([...checks[k],i])]:checks[k].filter(x=>x!==i);
+ store.set("checks",checks);renderChecks();if(checks[k].length===6)toast("All six done — may it be accepted 🤲")});
+renderChecks();
+const rs=$("ramadanStart");rs.value=store.get("rstart","2027-02-08");
+function ramadanDay(){const s=new Date(rs.value+"T00:00:00");const diff=Math.floor((new Date().setHours(0,0,0,0)-s)/864e5)+1;
+ $("ramadanDay").textContent=diff>=1&&diff<=30?diff+" / 30":(diff<1?Math.abs(diff-1)+" days to go":"—");
+ $("ramadanPill").textContent=diff>=1&&diff<=30?"Ramadan day "+diff+" of 30":"Ramadan 1448 AH · starts "+rs.value}
+rs.addEventListener("change",()=>{store.set("rstart",rs.value);ramadanDay()});ramadanDay();
+
+/* ---- zakat ---- */
+function zakat(){
+ const c=$("zCur").value,num=id=>parseFloat($(id).value)||0;
+ const wealth=Math.max(0,num("zCash")+num("zGoldG")*num("zGoldP")+num("zBiz")-num("zDebt"));
+ const nisab=85*num("zGoldP"), due=wealth>=nisab&&nisab>0?wealth*0.025:0;
+ $("zWealth").textContent=fmt(wealth,c);$("zNisab").textContent=fmt(nisab,c);$("zDue").textContent=fmt(due,c);
+ $("zVerdict").textContent=due>0?`Your wealth is above nisab — zakat of ${fmt(due,c)} is due. Pay it to those entitled, ideally before Eid prayer.`:
+  `Below nisab by ${fmt(Math.max(0,nisab-wealth),c)} — no zakat due on this wealth yet. Sadaqah is still open every night. 🌙`;
+ $("fDue").textContent=fmt(num("fPeople")*num("fPrice"),c);
+}
+["zCur","zCash","zGoldG","zGoldP","zBiz","zDebt","fPeople","fPrice"].forEach(id=>$(id).addEventListener("input",zakat));zakat();
+
+/* sadaqah plan + log */
+$("sGen").addEventListener("click",()=>{
+ const c=$("zCur").value,budget=parseFloat($("sBudget").value)||0,shape=$("sShape").value;
+ const w=Array.from({length:30},(_,i)=>{const night=i+1;
+   if(shape==="even")return 1;
+   if(shape==="last10")return night>20?2:1;
+   return night>20?(night%2===1?3:1.5):1});
+ const total=w.reduce((a,b)=>a+b,0);
+ const rows=w.map((x,i)=>`<tr><td>Night ${i+1}${i>=20&&i%2===0?" ⭐":""}</td><td>${fmt(budget*x/total,c)}</td></tr>`).join("");
+ $("sOut").innerHTML=`<table><tr><th>Night</th><th>Give</th></tr>${rows}</table><p class="sub" style="margin-top:8px">⭐ = odd nights of the last ten — Laylatul Qadr is sought there. Total ${fmt(budget,c)}.</p>`;
+ toast("30-night plan ready 🌙");
+});
+let gifts=store.get("gifts",[]);
+function renderGifts(){const c=$("zCur").value;const sum=gifts.reduce((a,g)=>a+g.amt,0);
+ $("gOut").innerHTML=gifts.length?`<table>${gifts.slice().reverse().map(g=>`<tr><td>${g.date}</td><td>${g.note||"Sadaqah"}</td><td>${fmt(g.amt,c)}</td></tr>`).join("")}</table><p class="sub" style="margin-top:8px">Given this Ramadan: <b class="gold">${fmt(sum,c)}</b> across ${gifts.length} gift${gifts.length>1?"s":""}.</p>`:`<p class="sub">No gifts logged yet — tonight is a good night to start.</p>`}
+$("gAdd").addEventListener("click",()=>{const amt=parseFloat($("gAmt").value)||0;if(amt<=0)return toast("Enter an amount first");
+ gifts.push({amt,note:$("gNote").value.trim(),date:todayKey()});store.set("gifts",gifts);$("gAmt").value="";$("gNote").value="";renderGifts();toast("Logged — may it be accepted 🤲")});
+renderGifts();
+
+/* ---- quran ---- */
+function quran(){const read=Math.min(604,parseFloat($("qRead").value)||0),days=Math.max(1,parseFloat($("qDays").value)||30);
+ const left=604-read,perDay=left/days;
+ $("qPerDay").textContent=left<=0?"Done 🎉":perDay.toFixed(1);
+ $("qPerPrayer").textContent=left<=0?"—":(perDay/5).toFixed(1);
+ $("qPct").textContent=Math.round(read/604*100)+"%";$("qBar").style.width=(read/604*100)+"%";
+ $("qTip").textContent=left<=0?"Khatam complete — start again, or gift the reward to a parent. 🤲":
+  `That's about ${Math.ceil(perDay/20*10)/10} juz a day. Tip: read ${(perDay/5).toFixed(1)} pages after each of the five prayers and it never feels heavy.`}
+["qRead","qDays"].forEach(id=>$(id).addEventListener("input",quran));quran();
+let juzDone=store.get("juz",[]);
+function renderJuz(){$("juzGrid").innerHTML=Array.from({length:30},(_,i)=>`<button data-j="${i}" class="${juzDone.includes(i)?"done":""}">${i+1}</button>`).join("");
+ $("juzCount").textContent=juzDone.length+" of 30 ajza complete"+(juzDone.length===30?" — khatam! 🎉":"")}
+$("juzGrid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const j=+b.dataset.j;
+ juzDone=juzDone.includes(j)?juzDone.filter(x=>x!==j):[...juzDone,j];store.set("juz",juzDone);renderJuz()});
+$("juzReset").addEventListener("click",()=>{juzDone=[];store.set("juz",juzDone);renderJuz()});renderJuz();
+
+/* ---- family board ---- */
+let tasks=store.get("tasks",[{name:"Buy dates & fruit",who:"Ayah",done:false},{name:"Cook rice + soup",who:"Ibu",done:false},{name:"Set the iftar table",who:"Kids",done:false}]);
+function renderTasks(){
+ $("taskOut").innerHTML=tasks.length?tasks.map((t,i)=>`<div class="task"><input type="checkbox" data-i="${i}" ${t.done?"checked":""} style="width:20px;height:20px;accent-color:var(--gold)"><span style="${t.done?"text-decoration:line-through;color:var(--mut)":""}">${t.name}</span><span class="who">${t.who}</span><button class="del" data-del="${i}" title="Remove">✕</button></div>`).join(""):`<p class="sub">Board is empty — add tonight's first task.</p>`;
+ shareBoard();
+}
+$("taskAdd").addEventListener("click",()=>{const name=$("taskName").value.trim(),who=$("taskWho").value.trim()||"Anyone";
+ if(!name)return toast("Write the task first");tasks.push({name,who,done:false});store.set("tasks",tasks);
+ $("taskName").value="";$("taskWho").value="";renderTasks()});
+$("taskOut").addEventListener("click",e=>{
+ if(e.target.dataset.del!==undefined){tasks.splice(+e.target.dataset.del,1);store.set("tasks",tasks);renderTasks();return}
+ if(e.target.type==="checkbox"){tasks[+e.target.dataset.i].done=e.target.checked;store.set("tasks",tasks);renderTasks()}});
+function shareBoard(){
+ const maghrib=sunTime(new Date(),place.lat,place.lon,place.tz,90.833,false);
+ const lines=tasks.map(t=>`${t.done?"✅":"⬜"} ${t.name} — ${t.who}`).join("\n")||"(no tasks yet)";
+ $("shareText").value=`🌙 IftarBoard — tonight in ${place.name}\nMaghrib / iftar: ${hm(maghrib)}\n\n${lines}\n\nMay Allah accept our fast. 🤲`;
+}
+$("shareCopy").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("shareText").value);toast("Copied — paste it in the family group 📋")});
+$("shareWa").addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent($("shareText").value),"_blank"));
+$("invGen").addEventListener("click",()=>{const n=$("invName").value.trim()||"friend";
+ const maghrib=sunTime(new Date(),place.lat,place.lon,place.tz,90.833,false);
+ $("invText").value=`Assalamu alaikum ${n} 🌙\nWe would love you to break fast with us tonight at home in ${place.name}. Iftar is at ${hm(maghrib)} — come a little before Maghrib, bring nothing but yourself. There will be dates, soup, and plenty. Let us know if you can make it!`});
+renderTasks();
+
+/* ---- meals ---- */
+const MENUS={
+ indo:{suhoor:["Nasi + telur dadar + sayur bening","Oatmeal pisang + susu kurma","Nasi uduk + ayam suwir","Bubur ayam + telur rebus","Roti gandum + telur + alpukat","Nasi + tempe orek + tumis kangkung","Smoothie kurma + roti + keju"],
+       iftar:["Kurma + kolak pisang, nasi + ayam bakar + sambal","Es buah, soto ayam + nasi","Kurma + teh manis, rendang + sayur singkong","Bubur sumsum, ikan bakar + lalapan","Es kelapa, nasi + opor ayam","Kolak ubi, mie goreng + telur","Kurma + jus alpukat, sate ayam + lontong"],
+       shop:[["Rice",0.5,"kg"],["Eggs",6,"pcs"],["Chicken",0.5,"kg"],["Dates",0.25,"kg"],["Bananas",4,"pcs"],["Coconut milk",1,"pack"],["Vegetables (mixed)",0.5,"kg"],["Tempeh",2,"blocks"],["Cooking oil",0.2,"L"],["Tea & sugar",1,"set"]]},
+ light:{suhoor:["Greek yogurt + oats + berries","Egg white scramble + spinach","Overnight oats + dates","Avocado toast + boiled eggs","Protein smoothie + banana","Cottage cheese + fruit","Quinoa porridge + nuts"],
+       iftar:["Dates + water, grilled salmon + salad","Lentil soup, chicken breast + quinoa","Hummus + veg, baked fish + greens","Tomato soup, turkey meatballs","Fruit salad, shrimp stir-fry","Chickpea soup, grilled chicken salad","Dates, vegetable curry + brown rice"],
+       shop:[["Greek yogurt",0.5,"kg"],["Oats",0.3,"kg"],["Eggs",6,"pcs"],["Chicken breast",0.5,"kg"],["Salmon/fish",0.4,"kg"],["Salad greens",2,"bags"],["Dates",0.25,"kg"],["Lentils",0.3,"kg"],["Fruit (mixed)",0.5,"kg"],["Nuts",0.1,"kg"]]},
+ budget:{suhoor:["Rice + fried egg + soy sauce","Instant oats + banana","Bread + peanut butter","Rice porridge + shredded chicken","Boiled eggs + bread","Fried rice (leftover) + egg","Banana + milk"],
+       iftar:["Dates + sweet tea, rice + tempeh + vegetables","Banana fritters, rice + egg curry","Fruit ice, noodle soup + egg","Dates, rice + sardines + greens","Sweet porridge, fried rice + crackers","Dates + tea, rice + tofu stir-fry","Banana compote, rice + chicken soup"],
+       shop:[["Rice",0.7,"kg"],["Eggs",8,"pcs"],["Tempeh/tofu",3,"blocks"],["Bananas",6,"pcs"],["Dates",0.2,"kg"],["Instant noodles",4,"packs"],["Vegetables (mixed)",0.5,"kg"],["Tea & sugar",1,"set"],["Cooking oil",0.2,"L"],["Sardines (can)",2,"cans"]]}
+};
+let lastShop=[];
+$("mGen").addEventListener("click",()=>{
+ const people=Math.max(1,parseFloat($("mPeople").value)||4),m=MENUS[$("mStyle").value];
+ const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+ $("mOut").innerHTML=`<table><tr><th>Day</th><th>Suhoor</th><th>Iftar</th></tr>${days.map((d,i)=>`<tr><td><b>${d}</b></td><td>${m.suhoor[i]}</td><td>${m.iftar[i]}</td></tr>`).join("")}</table>`;
+ lastShop=m.shop.map(([n,q,u])=>[n,Math.round(q*people/4*10)/10,u]);
+ $("shopOut").innerHTML=lastShop.map(([n,q,u],i)=>`<label class="check"><input type="checkbox" data-s="${i}"><span>${n} — ${q} ${u}</span></label>`).join("");
+ toast("Week planned 🍽️");
+});
+$("shopCopy").addEventListener("click",()=>{if(!lastShop.length)return toast("Generate a plan first");
+ navigator.clipboard&&navigator.clipboard.writeText("🛒 IftarBoard shopping list\n"+lastShop.map(([n,q,u])=>`- ${n}: ${q} ${u}`).join("\n"));toast("Shopping list copied 📋")});
+
+/* deep links: ?tab=zakat etc. — handy for sharing and for the demo video */
+const q=new URLSearchParams(location.search);
+if(q.get("tab")){const b=document.querySelector(`#tabs button[data-t="${q.get("tab")}"]`);if(b)b.click()}
+if(q.get("demo")){ /* sample data so judges see it alive instantly */
+ checks[todayKey()]=[0,1,2,3];store.set("checks",checks);renderChecks();
+ $("zCash").value=200000000;zakat();$("sGen").click();
+ gifts=[{amt:50000,note:"Masjid food bank",date:todayKey()},{amt:100000,note:"Neighbour's iftar",date:todayKey()}];renderGifts();
+ $("qRead").value=212;quran();juzDone=[0,1,2,3,4,5,6,7,8,9];renderJuz();
+ tasks[0].done=true;renderTasks();$("invName").value="Pak Rahman";$("invGen").click();
+ $("mGen").click();
+}
+</script>
+</body>
+</html>
